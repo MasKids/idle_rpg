@@ -34,12 +34,15 @@ jobs:
             echo "SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY 시크릿이 비어 있습니다." >&2
             exit 1
           fi
-          base="${SUPABASE_URL%/}"
+          # 시크릿에 줄바꿈/공백이 섞여 들어와도 동작하게 정리한다
+          url=$(printf '%s' "${SUPABASE_URL}" | tr -d '[:space:]')
+          key=$(printf '%s' "${SUPABASE_PUBLISHABLE_KEY}" | tr -d '[:space:]')
+          base="${url%/}"
           base="${base%/rest/v1}"
           status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
             --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors \
-            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_PUBLISHABLE_KEY}" \
+            -H "apikey: ${key}" \
+            -H "Authorization: Bearer ${key}" \
             "${base}/rest/v1/rankings?select=id&limit=1")
           echo "HTTP ${status}"
           if [ "${status}" != "200" ]; then
